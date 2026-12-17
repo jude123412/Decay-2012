@@ -1,7 +1,13 @@
 package com.eerussianguy.decay_2012;
 
+import com.eerussianguy.decay_2012.client.ClientForgeEvents;
 import java.util.function.Consumer;
-
+import net.dries007.tfc.common.TFCTags;
+import net.dries007.tfc.common.capabilities.food.FoodCapability;
+import net.dries007.tfc.common.capabilities.food.FoodHandler;
+import net.dries007.tfc.common.capabilities.food.IFood;
+import net.dries007.tfc.util.Helpers;
+import net.dries007.tfc.util.calendar.Calendars;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -15,15 +21,6 @@ import net.minecraftforge.event.ItemStackedOnOtherEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-
-import com.eerussianguy.decay_2012.client.ClientForgeEvents;
-
-import net.dries007.tfc.common.TFCTags;
-import net.dries007.tfc.common.capabilities.food.FoodCapability;
-import net.dries007.tfc.common.capabilities.food.FoodHandler;
-import net.dries007.tfc.common.capabilities.food.IFood;
-import net.dries007.tfc.util.Helpers;
-import net.dries007.tfc.util.calendar.Calendars;
 
 @Mod(Decay2012.MOD_ID)
 public class Decay2012
@@ -54,7 +51,8 @@ public class Decay2012
 
     public static void ifFood(ItemStack stack, Consumer<IFood> consumer)
     {
-        stack.getCapability(FoodCapability.CAPABILITY).filter(food -> !food.isTransientNonDecaying() || food instanceof FoodHandler.Dynamic).ifPresent(consumer);
+        stack.getCapability(FoodCapability.CAPABILITY).filter(food -> !food.isTransientNonDecaying() || food instanceof FoodHandler.Dynamic)
+                .ifPresent(consumer);
     }
 
     public static int getWeightBarWidth(ItemStack stack)
@@ -65,8 +63,10 @@ public class Decay2012
     public static float getPercentDecayed(IFood food, boolean isClient)
     {
         final long creation = food.getCreationDate();
-        if (creation == FoodHandler.UNKNOWN_CREATION_DATE) return 0f;
-        if (food.isRotten()) return 1f;
+        if (creation == FoodHandler.UNKNOWN_CREATION_DATE)
+            return 0f;
+        if (food.isRotten())
+            return 1f;
         final float actual = (float) (Calendars.get(isClient).getTicks() - creation) / (food.getRottenDate() - creation);
         return Mth.clamp(actual * actual, 0f, 1f); // quadratic easing. replicates behavior of the first decay not passing as fast.
     }
@@ -83,8 +83,7 @@ public class Decay2012
         {
             // if less than 0.1, decrease linearly from full to empty
             return Math.round(13f * (0.1f - pct) * 10f);
-        }
-        else
+        } else
         {
             // if more than 0.1, full bar again, but now red, and then decrease to nothing
             return Math.round(13f * (1f - (pct / 0.9f)));
@@ -93,7 +92,8 @@ public class Decay2012
 
     public static boolean isModifiable(IFood food)
     {
-        return food.getCreationDate() != FoodHandler.UNKNOWN_CREATION_DATE && food.getRottenDate() != FoodHandler.ROTTEN_DATE && food.getRottenDate() != FoodHandler.NEVER_DECAY_DATE && !food.isTransientNonDecaying();
+        return food.getCreationDate() != FoodHandler.UNKNOWN_CREATION_DATE && food.getRottenDate() != FoodHandler.ROTTEN_DATE
+                && food.getRottenDate() != FoodHandler.NEVER_DECAY_DATE && !food.isTransientNonDecaying();
     }
 
     public static void onItemStacked(ItemStackedOnOtherEvent event)
@@ -105,7 +105,8 @@ public class Decay2012
         final Player player = event.getPlayer();
 
         Decay2012.ifFood(stack, food -> {
-            if (action == ClickAction.SECONDARY && slot.allowModification(player) && Helpers.isItem(other, TFCTags.Items.KNIVES) && DecayConfig.SERVER.enableCuttingDecay.get())
+            if (action == ClickAction.SECONDARY && slot.allowModification(player) && Helpers.isItem(other, TFCTags.Items.KNIVES)
+                    && DecayConfig.SERVER.enableCuttingDecay.get())
             {
                 final int newCount = getCountAfterCutting(stack, food, player.level().isClientSide);
                 if (newCount != -1)
@@ -114,7 +115,8 @@ public class Decay2012
 
                     Helpers.playSound(player.level(), player.blockPosition(), SoundEvents.SHEEP_SHEAR);
 
-                    other.hurtAndBreak(1, player, p -> {}); // damage knife
+                    other.hurtAndBreak(1, player, p -> {
+                    }); // damage knife
                     stack.setCount(newCount); // set the count to the shrunken amount
                     event.setCanceled(true);
                 }

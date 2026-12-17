@@ -1,12 +1,11 @@
 
 package com.eerussianguy.decay_2012.mixin.client;
 
+import com.eerussianguy.decay_2012.Decay2012;
+import com.eerussianguy.decay_2012.DecayConfig;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
-
-import com.eerussianguy.decay_2012.Decay2012;
-import com.eerussianguy.decay_2012.DecayConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,13 +25,7 @@ public abstract class GuiGraphicsMixin
         decay2012$currentStack = stack;
     }
 
-    @ModifyArg(
-            method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I"
-            )
-    )
+    @ModifyArg(method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I"))
     private String inject$onDrawCount(String value)
     {
         if (Decay2012.isFood(decay2012$currentStack) && !DecayConfig.CLIENT.enableFoodShowsStackCount.get())

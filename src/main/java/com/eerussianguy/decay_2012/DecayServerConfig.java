@@ -1,10 +1,9 @@
 package com.eerussianguy.decay_2012;
 
-import java.util.function.Function;
-
-import net.minecraftforge.common.ForgeConfigSpec;
-
 import static net.dries007.tfc.TerraFirmaCraft.MOD_ID;
+
+import java.util.function.Function;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 public class DecayServerConfig
 {

@@ -1,3 +1,5 @@
+import org.gradle.internal.impldep.org.eclipse.jgit.util.RawCharUtil.trimTrailingWhitespace
+
 plugins {
     id("java")
     id("idea")
@@ -5,6 +7,20 @@ plugins {
     id("net.minecraftforge.gradle") version "[6.0,6.2)"
     id("org.parchmentmc.librarian.forgegradle") version "1.+"
     id("org.spongepowered.mixin") version "0.7.+"
+    id ("com.diffplug.spotless") version "6.25.0"
+}
+
+// Spotless
+spotless {
+    java {
+        target("src/main/java/**/*.java")
+        eclipse().configFile("eclipse-formatter.xml")
+
+        importOrder()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
 }
 
 val minecraftVersion: String = "1.20.1"
