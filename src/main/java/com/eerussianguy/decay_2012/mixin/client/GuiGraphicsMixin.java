@@ -1,3 +1,4 @@
+
 package com.eerussianguy.decay_2012.mixin.client;
 
 import net.minecraft.client.gui.Font;
@@ -26,11 +27,11 @@ public abstract class GuiGraphicsMixin
     }
 
     @ModifyArg(
-        method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I"
-        )
+            method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I"
+            )
     )
     private String inject$onDrawCount(String value)
     {
@@ -41,4 +42,3 @@ public abstract class GuiGraphicsMixin
         return value;
     }
 }
-
