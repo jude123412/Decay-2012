@@ -131,13 +131,17 @@ public class Decay2012
     {
         final float pct = Decay2012.getPercentDecayed(food, isClient);
         final int count = stack.getCount();
-        if (count > 1 && Decay2012.isModifiable(food) && pct > 0.1f && pct < 0.9f)
+        if (count > 1 && Decay2012.isModifiable(food))
         {
-            // classic behavior: 25% decayed == you lose 25% of the weight
-            final int newCount = Mth.ceil((1 - pct) * count);
-            if (newCount < count)
             {
-                return newCount;
+                // Only remove fully decayed items, scaling with stack size
+                // to avoid losing partially decayed items
+                final int decayedCount = Mth.floor(pct * count);
+
+                if (decayedCount > 0)
+                {
+                    return Math.max(1, count - decayedCount);
+                }
             }
         }
         return -1;

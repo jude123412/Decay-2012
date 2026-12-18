@@ -30,7 +30,7 @@ public class DecayClientConfig
                 .define("enableFoodShowsStackCount", false);
         maxOunces = builder.apply("maxOunces").comment(
                 "The value that should be displayed as the maximum ounces (or whatever kind of weight type you choose) a food item could weigh. By default, a full stack is 160 ounces.")
-                .defineInRange("maxOunces", 16, 1, Integer.MAX_VALUE);
+                .defineInRange("maxOunces", 160, 1, Integer.MAX_VALUE);
         enableFoodWeightRender = builder.apply("enableFoodWeightRender").comment("Enable rendering a food weight bar").define("enableFoodWeightRender", true);
         enableFoodDecayRender = builder.apply("enableFoodDecayRender").comment("Enable rendering a food weight bar").define("enableFoodDecayRender", true);
         enableEuropeanMode = builder.apply("enableEuropeanMode").comment(

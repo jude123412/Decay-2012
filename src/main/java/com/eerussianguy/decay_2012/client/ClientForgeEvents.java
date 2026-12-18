@@ -3,9 +3,9 @@ package com.eerussianguy.decay_2012.client;
 import com.eerussianguy.decay_2012.Decay2012;
 import com.eerussianguy.decay_2012.DecayConfig;
 import java.util.List;
-import net.dries007.tfc.client.ClientHelpers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -31,11 +31,13 @@ public class ClientForgeEvents
             final float max = (float) DecayConfig.CLIENT.maxOunces.get();
             final float currentOz = max * item.getCount() / item.getMaxStackSize();
             tooltip.add(Component.literal(format(currentOz) + " / " + format(max) + getWeightName().getString()));
-
-            if (ClientHelpers.hasShiftDown() && Decay2012.getCountAfterCutting(item, food, true) != -1)
-            {
-                tooltip.add(Component.translatable("decay_2012.tooltip.can_be_cut").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY));
-            }
+            tooltip.add(Component.translatable("decay_2012.tooltip.decay")
+                    .append(Component.literal(" ")
+                            .append(Component.literal(formatDecay(item, Decay2012.getPercentDecayed(food, true)) + getWeightName().getString()))
+                            .append(Decay2012.getCountAfterCutting(item, food, true) != -1
+                                    ? Component.literal(", ").append(Component.translatable("decay_2012.tooltip.can_be_cut"))
+                                    : Component.empty()))
+                    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
         });
     }
 
@@ -49,5 +51,10 @@ public class ClientForgeEvents
     private static String format(float value)
     {
         return String.format("%.1f", value);
+    }
+
+    private static String formatDecay(ItemStack stack, float pct)
+    {
+        return format(Mth.floor(pct * stack.getCount()) * ((float) DecayConfig.CLIENT.maxOunces.get() / stack.getMaxStackSize()));
     }
 }
