@@ -23,9 +23,9 @@ public enum DecayBarDecorator implements IItemDecorator
 
             if (DecayConfig.CLIENT.enableFoodDecayRender.get())
             {
-                final int color = Decay2012.getDecayBarColor(food);
+                final int color = Decay2012.getDecayBarColor(stack, food);
                 graphics.fill(RenderType.guiOverlay(), x + 2, y + 13, x + 13, y + 14, 0xFF00000);
-                graphics.fill(RenderType.guiOverlay(), x + 2, y + 13, x + 2 + Decay2012.getDecayBarWidth(food), y + 14, color | 0xFF000000);
+                graphics.fill(RenderType.guiOverlay(), x + 2, y + 13, x + 2 + Decay2012.getDecayBarWidth(stack, food), y + 14, color | 0xFF000000);
             }
             if (DecayConfig.CLIENT.enableFoodWeightRender.get())
             {

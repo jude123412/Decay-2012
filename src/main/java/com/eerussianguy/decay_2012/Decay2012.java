@@ -71,23 +71,34 @@ public class Decay2012
         return Mth.clamp(actual * actual, 0f, 1f); // quadratic easing. replicates behavior of the first decay not passing as fast.
     }
 
-    public static int getDecayBarColor(IFood food)
+    public static int getDecayBarColor(ItemStack stack, IFood food)
     {
-        return getPercentDecayed(food, true) < 0.1f ? 0x00ff00 : 0xff0000;
+        final int count = stack.getCount();
+        final float threshold = count > 1 && isModifiable(food) ? 1f / count : 1f;
+
+        return getPercentDecayed(food, true) < threshold ? 0x00ff00 : 0xff0000;
     }
 
-    public static int getDecayBarWidth(IFood food)
+    public static int getDecayBarWidth(ItemStack stack, IFood food)
     {
         final float pct = getPercentDecayed(food, true);
-        if (pct < 0.1f)
+        final int count = stack.getCount();
+
+        // Cutting becomes available when one whole item has decayed
+        final float threshold = count > 1 && isModifiable(food) ? 1f / count : 1f;
+
+        if (pct < threshold)
         {
-            // if less than 0.1, decrease linearly from full to empty
-            return Math.round(13f * (0.1f - pct) * 10f);
-        } else
-        {
-            // if more than 0.1, full bar again, but now red, and then decrease to nothing
-            return Math.round(13f * (1f - (pct / 0.9f)));
+            // Decrease the bar until enough decay has accumulated to cut
+            return Mth.clamp(Math.round(13f * (1f - pct / threshold)), 0, 13);
         }
+        else if (threshold < 1f)
+        {
+            // Reset the bar when cutting becomes possible, then decrease towards full decay
+            return Mth.clamp(Math.round(13f * (1f - (pct - threshold) / (1f - threshold))), 0, 13);
+        }
+
+        return 0;
     }
 
     public static boolean isModifiable(IFood food)
