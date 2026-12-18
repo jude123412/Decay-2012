@@ -31,13 +31,17 @@ public class ClientForgeEvents
             final float max = (float) DecayConfig.CLIENT.maxOunces.get();
             final float currentOz = max * item.getCount() / item.getMaxStackSize();
             tooltip.add(Component.literal(format(currentOz) + " / " + format(max) + getWeightName().getString()));
-            tooltip.add(Component.translatable("decay_2012.tooltip.decay")
-                    .append(Component.literal(" ")
-                            .append(Component.literal(formatDecay(item, Decay2012.getPercentDecayed(food, true)) + getWeightName().getString()))
-                            .append(Decay2012.getCountAfterCutting(item, food, true) != -1
-                                    ? Component.literal(", ").append(Component.translatable("decay_2012.tooltip.can_be_cut"))
-                                    : Component.empty()))
-                    .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+
+            if (Decay2012.getCountAfterCutting(item, food, true) != -1)
+            {
+                tooltip.add(Component.translatable("decay_2012.tooltip.decay")
+                        .append(Component.literal(" ")
+                                .append(Component.literal(formatDecay(item, Decay2012.getPercentDecayed(food, true)) + getWeightName().getString()))
+                                .append(Decay2012.getCountAfterCutting(item, food, true) != -1
+                                        ? Component.literal(", ").append(Component.translatable("decay_2012.tooltip.can_be_cut"))
+                                        : Component.empty()))
+                        .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
+            }
         });
     }
 

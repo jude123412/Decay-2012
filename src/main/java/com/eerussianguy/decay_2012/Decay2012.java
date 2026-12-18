@@ -91,8 +91,7 @@ public class Decay2012
         {
             // Decrease the bar until enough decay has accumulated to cut
             return Mth.clamp(Math.round(13f * (1f - pct / threshold)), 0, 13);
-        }
-        else if (threshold < 1f)
+        } else if (threshold < 1f)
         {
             // Reset the bar when cutting becomes possible, then decrease towards full decay
             return Mth.clamp(Math.round(13f * (1f - (pct - threshold) / (1f - threshold))), 0, 13);
