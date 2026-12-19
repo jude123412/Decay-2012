@@ -102,35 +102,6 @@ public class Decay2012
         return (targetDecay * targetWeight + sourceDecay * sourceWeight) / combinedWeight;
     }
 
-    public static void updateDecay(ItemStack stack, IFood food, boolean isClient)
-    {
-        if (stack.isEmpty() || isClient)
-            return;
-
-        final float duration = getDecayDuration(food);
-
-        if (!Float.isFinite(duration) || duration <= 0f)
-            return;
-
-        final long now = Calendars.get(false).getTicks();
-        final var tag = stack.getOrCreateTag();
-
-        if (!tag.contains(DECAY_LAST_UPDATE))
-        {
-            tag.putFloat(DECAY_PROGRESS, 0f);
-            tag.putLong(DECAY_LAST_UPDATE, now);
-            return;
-        }
-
-        final float progress = tag.getFloat(DECAY_PROGRESS);
-        final long lastUpdate = tag.getLong(DECAY_LAST_UPDATE);
-
-        final float elapsed = Math.max(0L, now - lastUpdate) / duration;
-
-        tag.putFloat(DECAY_PROGRESS, Mth.clamp(progress + elapsed, 0f, 1f));
-        tag.putLong(DECAY_LAST_UPDATE, now);
-    }
-
     public static int getDecayBarWidth(ItemStack stack, IFood food)
     {
         final float pct = getPercentDecayed(food, true);
