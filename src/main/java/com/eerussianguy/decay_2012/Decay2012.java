@@ -87,21 +87,6 @@ public class Decay2012
         return Mth.clamp(actual * actual, 0f, 1f);
     }
 
-    public static float getCombinedDecay(ItemStack target, IFood targetFood, ItemStack source, IFood sourceFood, boolean isClient)
-    {
-        final float targetDecay = getPercentDecayed(targetFood, isClient);
-        final float sourceDecay = getPercentDecayed(sourceFood, isClient);
-
-        final float targetWeight = FoodWeight.getWeight(target);
-        final float sourceWeight = FoodWeight.getWeight(source);
-        final float combinedWeight = targetWeight + sourceWeight;
-
-        if (combinedWeight <= 0f)
-            return 0f;
-
-        return (targetDecay * targetWeight + sourceDecay * sourceWeight) / combinedWeight;
-    }
-
     public static int getDecayBarWidth(ItemStack stack, IFood food)
     {
         final float pct = getPercentDecayed(food, true);

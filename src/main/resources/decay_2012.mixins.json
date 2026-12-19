@@ -9,7 +9,8 @@
   "mixins": [
     "ClientConfigMixin",
     "common.ItemStackMixin",
-    "common.LivingEntityMixin"
+    "common.LivingEntityMixin",
+    "common.StackedFoodPacketMixin"
   ],
   "client": [
     "client.GuiGraphicsMixin"
