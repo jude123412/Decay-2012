@@ -39,8 +39,7 @@ public class ClientForgeEvents
 
             if (pct > 0.01f)
             {
-                tooltip.add(Component.translatable("decay_2012.tooltip.decay")
-                        .append(Component.literal(" " + formatPercentage(pct)))
+                tooltip.add(Component.translatable("decay_2012.tooltip.decay").append(Component.literal(" " + formatPercentage(pct)))
                         .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
             }
         });
@@ -58,7 +57,8 @@ public class ClientForgeEvents
         return String.format("%.1f", value);
     }
 
-    private static String formatPercentage(float value) {
+    private static String formatPercentage(float value)
+    {
         return String.format("%.1f%%", value * 100f);
     }
 }

@@ -9,6 +9,8 @@ import net.dries007.tfc.common.capabilities.food.IFood;
 import net.dries007.tfc.common.capabilities.size.ItemSizeManager;
 import net.dries007.tfc.util.calendar.Calendars;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class FoodWeight
@@ -62,48 +64,68 @@ public final class FoodWeight
         return Math.min(5f, getWeight(stack));
     }
 
-    public static float getRemainingWeight( ItemStack stack)
+    public static float getRemainingWeight(ItemStack stack)
     {
         return Math.max(0f, getWeight(stack) - getConsumedWeight(stack));
     }
 
-    public static boolean combineFood(ItemStack target, ItemStack source)
+    public static ItemStack combineFood(ItemStack target, ItemStack source)
     {
-        if (target.isEmpty() || source.isEmpty() || target.getItem() != source.getItem())
+        if (source.isEmpty() || target.isEmpty() || source.getItem() != target.getItem())
         {
-            return false;
+            return ItemStack.EMPTY;
         }
 
-        final IFood targetFood = target.getCapability(FoodCapability.CAPABILITY).orElse(null);
         final IFood sourceFood = source.getCapability(FoodCapability.CAPABILITY).orElse(null);
+        final IFood targetFood = target.getCapability(FoodCapability.CAPABILITY).orElse(null);
 
-        if (!targetFood.getTraits().equals(sourceFood.getTraits()))
+        if (!sourceFood.getTraits().equals(targetFood.getTraits()))
         {
-            return false;
+            return ItemStack.EMPTY;
         }
 
-        final float targetWeight = FoodWeight.getWeight(target);
         final float sourceWeight = FoodWeight.getWeight(source);
-        final float combinedWeight = targetWeight + sourceWeight;
+        final float targetWeight = FoodWeight.getWeight(target);
+        final float combinedWeight = sourceWeight + targetWeight;
 
         if (combinedWeight > FoodWeight.getMaxWeight())
         {
-            return false;
+            return ItemStack.EMPTY;
         }
 
-        final float combinedDecay = getCombinedDecay(target, targetFood, source, sourceFood, false);
+        final float combinedDecay = getCombinedDecay(source, sourceFood, target, targetFood, false);
 
-        FoodWeight.setWeight(target, combinedWeight);
+        FoodWeight.setWeight(source, combinedWeight);
 
         final long now = Calendars.get(false).getTicks();
-        final float duration = Decay2012.getDecayDuration(targetFood);
+        final float duration = Decay2012.getDecayDuration(sourceFood);
         final float progress = (float) Math.sqrt(combinedDecay);
 
         final long creationDate = now - (long) (progress * duration);
 
-        targetFood.setCreationDate(creationDate);
+        sourceFood.setCreationDate(creationDate);
 
-        source.shrink(1);
+        return source;
+    }
+
+    public static boolean splitFood(ItemStack source, Slot slot, Player player)
+    {
+        if (source.isEmpty() || !Float.isFinite(getDefaultWeight(source)) || getDefaultWeight(source) <= 0f)
+            return false;
+
+        final float weight = getWeight(source);
+
+        if (weight <= getDefaultWeight(source))
+            return false;
+
+        final ItemStack split = source.copy();
+        final float remaining = weight - getDefaultWeight(source);
+
+        setWeight(split, getDefaultWeight(source));
+        slot.set(split);
+
+        setWeight(source, remaining);
+        player.containerMenu.setCarried(source);
 
         return true;
     }

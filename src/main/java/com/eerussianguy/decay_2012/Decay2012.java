@@ -1,5 +1,8 @@
 package com.eerussianguy.decay_2012;
 
+import static com.eerussianguy.decay_2012.common.FoodWeight.DECAY_LAST_UPDATE;
+import static com.eerussianguy.decay_2012.common.FoodWeight.DECAY_PROGRESS;
+
 import com.eerussianguy.decay_2012.client.ClientForgeEvents;
 import com.eerussianguy.decay_2012.common.FoodWeight;
 import java.util.function.Consumer;
@@ -23,9 +26,6 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-
-import static com.eerussianguy.decay_2012.common.FoodWeight.DECAY_LAST_UPDATE;
-import static com.eerussianguy.decay_2012.common.FoodWeight.DECAY_PROGRESS;
 
 @Mod(Decay2012.MOD_ID)
 public class Decay2012
@@ -53,15 +53,12 @@ public class Decay2012
 
     public static boolean isFood(ItemStack stack)
     {
-        return stack.getCapability(FoodCapability.CAPABILITY)
-                .map(food -> !food.isTransientNonDecaying() || food instanceof FoodHandler.Dynamic)
-                .orElse(false);
+        return stack.getCapability(FoodCapability.CAPABILITY).map(food -> !food.isTransientNonDecaying() || food instanceof FoodHandler.Dynamic).orElse(false);
     }
 
     public static void ifFood(ItemStack stack, Consumer<IFood> consumer)
     {
-        stack.getCapability(FoodCapability.CAPABILITY)
-                .filter(food -> !food.isTransientNonDecaying() || food instanceof FoodHandler.Dynamic)
+        stack.getCapability(FoodCapability.CAPABILITY).filter(food -> !food.isTransientNonDecaying() || food instanceof FoodHandler.Dynamic)
                 .ifPresent(consumer);
     }
 
@@ -148,39 +145,38 @@ public class Decay2012
         return Float.isFinite(duration) && duration > 0f;
     }
 
-
     public static void onItemStacked(ItemStackedOnOtherEvent event)
     {
-        final ItemStack other = event.getStackedOnItem();
-        final ItemStack stack = event.getCarriedItem();
+        final ItemStack stackInSlot = event.getStackedOnItem();
+        final ItemStack stackInCursor = event.getCarriedItem();
         final ClickAction action = event.getClickAction();
         final Slot slot = event.getSlot();
         final Player player = event.getPlayer();
 
-        Decay2012.ifFood(stack, food -> {
-            if (action == ClickAction.SECONDARY && slot.allowModification(player) && Helpers.isItem(other, TFCTags.Items.KNIVES)
+        Decay2012.ifFood(stackInCursor, food -> {
+            if (action == ClickAction.SECONDARY && slot.allowModification(player) && Helpers.isItem(stackInSlot, TFCTags.Items.KNIVES)
                     && DecayConfig.SERVER.enableCuttingDecay.get())
             {
-                final float newWeight = getWeightAfterCutting(stack, food, player.level().isClientSide);
+                final float newWeight = getWeightAfterCutting(stackInCursor, food, player.level().isClientSide);
 
                 if (newWeight != -1f)
                 {
                     if (!player.level().isClientSide)
                     {
-                        FoodWeight.setWeight(stack, newWeight);
+                        FoodWeight.setWeight(stackInCursor, newWeight);
 
                         // Reset TFC decay
                         food.setCreationDate(FoodCapability.getRoundedCreationDate());
 
                         // Reset Decay 2012 decay
-                        final var tag = stack.getOrCreateTag();
+                        final var tag = stackInCursor.getOrCreateTag();
 
                         tag.putFloat(DECAY_PROGRESS, 0f);
                         tag.putLong(DECAY_LAST_UPDATE, Calendars.get(false).getTicks());
 
                         Helpers.playSound(player.level(), player.blockPosition(), SoundEvents.SHEEP_SHEAR);
 
-                        other.hurtAndBreak(1, player, p -> {
+                        stackInSlot.hurtAndBreak(1, player, p -> {
                         });
                     }
 
@@ -188,16 +184,38 @@ public class Decay2012
                 }
             }
 
-            if (action == ClickAction.PRIMARY && slot.allowModification(player) && !stack.isEmpty() && !other.isEmpty() && Decay2012.isFood(stack) && Decay2012.isFood(other))
+            // Left Click Food Stacking
+            if (action == ClickAction.PRIMARY && slot.allowModification(player) && !stackInCursor.isEmpty() && !stackInSlot.isEmpty()
+                    && Decay2012.isFood(stackInCursor) && Decay2012.isFood(stackInSlot))
             {
                 if (!player.level().isClientSide)
                 {
-                    FoodWeight.combineFood(stack, other);
+                    ItemStack combined = FoodWeight.combineFood(stackInSlot, stackInCursor);
+                    if (!combined.isEmpty())
+                    {
+                        slot.set(combined);
+                        slot.setChanged();
+                        player.containerMenu.setCarried(ItemStack.EMPTY);
+                    }
                 }
 
                 event.setCanceled(true);
             }
         });
+
+        // Right Click Food Splitting
+        final ItemStack cursorStack = player.containerMenu.getCarried();
+        if (action == ClickAction.SECONDARY && slot.allowModification(player) && !slot.hasItem() && Decay2012.isFood(cursorStack))
+        {
+            if (!player.level().isClientSide)
+            {
+                if (FoodWeight.splitFood(cursorStack, slot, player))
+                {
+                    slot.setChanged();
+                    event.setCanceled(true);
+                }
+            }
+        }
     }
 
     public static void onPlayerTick(TickEvent.PlayerTickEvent event)
