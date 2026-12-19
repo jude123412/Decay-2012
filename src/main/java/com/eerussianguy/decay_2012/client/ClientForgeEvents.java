@@ -30,7 +30,7 @@ public class ClientForgeEvents
         Decay2012.ifFood(item, food -> {
             final float max = FoodWeight.getMaxWeight();
             final float currentOz = FoodWeight.getWeight(item);
-            final float pct = Decay2012.getPercentDecayed(item, food, true);
+            final float pct = Decay2012.getPercentDecayed(food, true);
 
             final boolean european = DecayConfig.CLIENT.enableEuropeanMode.get();
             final float conversion = european ? 28.3495f : 1f;
@@ -40,7 +40,7 @@ public class ClientForgeEvents
             if (pct > 0.01f)
             {
                 tooltip.add(Component.translatable("decay_2012.tooltip.decay")
-                        .append(Component.literal(" " + String.format("%.2f%%", pct * 100f)))
+                        .append(Component.literal(" " + formatPercentage(pct)))
                         .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
             }
         });
@@ -56,5 +56,9 @@ public class ClientForgeEvents
     private static String format(float value)
     {
         return String.format("%.1f", value);
+    }
+
+    private static String formatPercentage(float value) {
+        return String.format("%.2f%%", value * 100f);
     }
 }

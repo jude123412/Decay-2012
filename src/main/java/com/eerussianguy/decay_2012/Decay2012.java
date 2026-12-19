@@ -75,35 +75,25 @@ public class Decay2012
         return food.getDecayDateModifier() * FoodHandler.DEFAULT_DECAY_TICKS;
     }
 
-    public static float getPercentDecayed(ItemStack stack, IFood food, boolean isClient)
+    public static float getPercentDecayed(IFood food, boolean isClient)
     {
-        if (stack.isEmpty())
+        final long creation = food.getCreationDate();
+
+        if (creation == FoodHandler.UNKNOWN_CREATION_DATE)
             return 0f;
 
-        final float duration = getDecayDuration(food);
+        if (food.isRotten())
+            return 1f;
 
-        if (!Float.isFinite(duration) || duration <= 0f)
-            return 0f;
+        final float actual = (float) (Calendars.get(isClient).getTicks() - creation) / (food.getRottenDate() - creation);
 
-        final long now = Calendars.get(isClient).getTicks();
-        final var tag = stack.getTag();
-
-        if (tag == null || !tag.contains(DECAY_LAST_UPDATE))
-            return 0f;
-
-        final float progress = tag.getFloat(DECAY_PROGRESS);
-        final long lastUpdate = tag.getLong(DECAY_LAST_UPDATE);
-
-        final float elapsed = Math.max(0L, now - lastUpdate) / duration;
-        final float actual = Mth.clamp(progress + elapsed, 0f, 1f);
-
-        return actual * actual;
+        return Mth.clamp(actual * actual, 0f, 1f);
     }
 
     public static float getCombinedDecay(ItemStack target, IFood targetFood, ItemStack source, IFood sourceFood, boolean isClient)
     {
-        final float targetDecay = getPercentDecayed(target, targetFood, isClient);
-        final float sourceDecay = getPercentDecayed(source, sourceFood, isClient);
+        final float targetDecay = getPercentDecayed(targetFood, isClient);
+        final float sourceDecay = getPercentDecayed(sourceFood, isClient);
 
         final float targetWeight = FoodWeight.getWeight(target);
         final float sourceWeight = FoodWeight.getWeight(source);
@@ -146,7 +136,7 @@ public class Decay2012
 
     public static int getDecayBarWidth(ItemStack stack, IFood food)
     {
-        final float pct = getPercentDecayed(stack, food, true);
+        final float pct = getPercentDecayed(food, true);
 
         return Mth.clamp(Math.round(13f * (1f - pct)), 0, 13);
     }
@@ -179,6 +169,10 @@ public class Decay2012
                     {
                         FoodWeight.setWeight(stack, newWeight);
 
+                        // Reset TFC decay
+                        food.setCreationDate(FoodCapability.getRoundedCreationDate());
+
+                        // Reset Decay 2012 decay
                         final var tag = stack.getOrCreateTag();
 
                         tag.putFloat(DECAY_PROGRESS, 0f);
@@ -236,7 +230,7 @@ public class Decay2012
 
     public static float getWeightAfterCutting(ItemStack stack, IFood food, boolean isClient)
     {
-        final float pct = getPercentDecayed(stack, food, isClient);
+        final float pct = getPercentDecayed(food, isClient);
         final float weight = FoodWeight.getWeight(stack);
 
         if (pct <= 0f || pct >= 1f || weight <= 0f || !isModifiable(food))
