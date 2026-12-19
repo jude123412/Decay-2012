@@ -188,11 +188,11 @@ public class Decay2012
                 }
             }
 
-            if (action == ClickAction.SECONDARY && slot.allowModification(player) && Decay2012.isFood(other))
+            if (action == ClickAction.PRIMARY && slot.allowModification(player) && !stack.isEmpty() && !other.isEmpty() && Decay2012.isFood(stack) && Decay2012.isFood(other))
             {
                 if (!player.level().isClientSide)
                 {
-                    FoodWeight.combineFood(other, stack);
+                    FoodWeight.combineFood(stack, other);
                 }
 
                 event.setCanceled(true);
