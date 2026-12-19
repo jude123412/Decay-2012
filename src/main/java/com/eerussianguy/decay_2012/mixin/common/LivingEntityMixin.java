@@ -16,8 +16,7 @@ public abstract class LivingEntityMixin
     {
         if (Decay2012.isFood(stack))
         {
-            final float weight = FoodWeight.getWeight(stack);
-            final float remaining = weight - Math.min(5f, weight);
+            final float remaining = FoodWeight.getRemainingWeight(stack);
 
             if (remaining <= 0)
             {

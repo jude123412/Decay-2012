@@ -61,7 +61,7 @@ public final class FoodWeight
         return Math.min(5f, getWeight(stack));
     }
 
-    public static float getRemainingWeight(ItemStack stack)
+    public static float getRemainingWeight( ItemStack stack)
     {
         return Math.max(0f, getWeight(stack) - getConsumedWeight(stack));
     }
@@ -75,11 +75,6 @@ public final class FoodWeight
 
         final IFood targetFood = target.getCapability(FoodCapability.CAPABILITY).orElse(null);
         final IFood sourceFood = source.getCapability(FoodCapability.CAPABILITY).orElse(null);
-
-        if (targetFood == null || sourceFood == null)
-        {
-            return false;
-        }
 
         if (!targetFood.getTraits().equals(sourceFood.getTraits()))
         {
