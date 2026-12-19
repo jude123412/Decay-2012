@@ -153,11 +153,11 @@ public class Decay2012
 
     public static boolean isModifiable(IFood food)
     {
-        return food.getCreationDate() != FoodHandler.UNKNOWN_CREATION_DATE
-                && food.getRottenDate() != FoodHandler.ROTTEN_DATE
-                && food.getRottenDate() != FoodHandler.NEVER_DECAY_DATE
-                && !food.isTransientNonDecaying();
+        final float duration = getDecayDuration(food);
+
+        return Float.isFinite(duration) && duration > 0f;
     }
+
 
     public static void onItemStacked(ItemStackedOnOtherEvent event)
     {
