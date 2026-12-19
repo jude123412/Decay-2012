@@ -59,6 +59,6 @@ public class ClientForgeEvents
     }
 
     private static String formatPercentage(float value) {
-        return String.format("%.2f%%", value * 100f);
+        return String.format("%.1f%%", value * 100f);
     }
 }

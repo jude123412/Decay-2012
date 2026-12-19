@@ -2,6 +2,7 @@ package com.eerussianguy.decay_2012.common;
 
 import static com.eerussianguy.decay_2012.Decay2012.getCombinedDecay;
 
+import com.eerussianguy.decay_2012.Decay2012;
 import com.eerussianguy.decay_2012.DecayConfig;
 import net.dries007.tfc.common.capabilities.food.FoodCapability;
 import net.dries007.tfc.common.capabilities.food.IFood;
@@ -94,10 +95,13 @@ public final class FoodWeight
 
         FoodWeight.setWeight(target, combinedWeight);
 
-        final var tag = target.getOrCreateTag();
+        final long now = Calendars.get(false).getTicks();
+        final float duration = Decay2012.getDecayDuration(targetFood);
+        final float progress = (float) Math.sqrt(combinedDecay);
 
-        tag.putFloat(DECAY_PROGRESS, (float) Math.sqrt(combinedDecay));
-        tag.putLong(DECAY_LAST_UPDATE, Calendars.get(false).getTicks());
+        final long creationDate = now - (long) (progress * duration);
+
+        targetFood.setCreationDate(creationDate);
 
         source.shrink(1);
 
