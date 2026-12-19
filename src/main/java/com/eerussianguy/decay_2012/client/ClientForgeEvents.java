@@ -2,10 +2,10 @@ package com.eerussianguy.decay_2012.client;
 
 import com.eerussianguy.decay_2012.Decay2012;
 import com.eerussianguy.decay_2012.DecayConfig;
+import com.eerussianguy.decay_2012.common.FoodWeight;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -28,18 +28,19 @@ public class ClientForgeEvents
         final ItemStack item = event.getItemStack();
 
         Decay2012.ifFood(item, food -> {
-            final float max = (float) DecayConfig.CLIENT.maxOunces.get();
-            final float currentOz = max * item.getCount() / item.getMaxStackSize();
-            tooltip.add(Component.literal(format(currentOz) + " / " + format(max) + getWeightName().getString()));
+            final float max = FoodWeight.getMaxWeight();
+            final float currentOz = FoodWeight.getWeight(item);
+            final float pct = Decay2012.getPercentDecayed(item, food, true);
 
-            if (Decay2012.getCountAfterCutting(item, food, true) != -1)
+            final boolean european = DecayConfig.CLIENT.enableEuropeanMode.get();
+            final float conversion = european ? 28.3495f : 1f;
+
+            tooltip.add(Component.literal(format(currentOz * conversion) + " / " + format(max * conversion) + getWeightName().getString()));
+
+            if (pct > 0.01f)
             {
                 tooltip.add(Component.translatable("decay_2012.tooltip.decay")
-                        .append(Component.literal(" ")
-                                .append(Component.literal(formatDecay(item, Decay2012.getPercentDecayed(food, true)) + getWeightName().getString()))
-                                .append(Decay2012.getCountAfterCutting(item, food, true) != -1
-                                        ? Component.literal(", ").append(Component.translatable("decay_2012.tooltip.can_be_cut"))
-                                        : Component.empty()))
+                        .append(Component.literal(" " + String.format("%.2f%%", pct * 100f)))
                         .withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY));
             }
         });
@@ -55,10 +56,5 @@ public class ClientForgeEvents
     private static String format(float value)
     {
         return String.format("%.1f", value);
-    }
-
-    private static String formatDecay(ItemStack stack, float pct)
-    {
-        return format(Mth.floor(pct * stack.getCount()) * ((float) DecayConfig.CLIENT.maxOunces.get() / stack.getMaxStackSize()));
     }
 }

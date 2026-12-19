@@ -8,6 +8,8 @@
   },
   "mixins": [
     "ClientConfigMixin",
+    "common.ItemStackMixin",
+    "common.LivingEntityMixin"
   ],
   "client": [
     "client.GuiGraphicsMixin"
