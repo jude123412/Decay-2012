@@ -71,6 +71,11 @@ public class Decay2012
         return Mth.clamp(actual * actual, 0f, 1f); // quadratic easing. replicates behavior of the first decay not passing as fast.
     }
 
+    public static float getDecayDuration(IFood food)
+    {
+        return food.getDecayDateModifier() * FoodHandler.DEFAULT_DECAY_TICKS;
+    }
+
     public static int getDecayBarColor(ItemStack stack, IFood food)
     {
         final int count = stack.getCount();

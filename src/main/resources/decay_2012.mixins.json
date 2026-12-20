@@ -8,6 +8,8 @@
   },
   "mixins": [
     "ClientConfigMixin",
+    ,
+    "common.StackedFoodPacketMixin"
   ],
   "client": [
     "client.GuiGraphicsMixin"
