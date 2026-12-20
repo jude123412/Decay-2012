@@ -7,9 +7,9 @@
     "defaultRequire": 1
   },
   "mixins": [
-    "ClientConfigMixin",
-    ,
-    "common.StackedFoodPacketMixin"
+    "client.ClientConfigMixin",
+    "common.StackedFoodPacketMixin",
+    "common.recipes.FoodCombiningCraftingRecipeMixin"
   ],
   "client": [
     "client.GuiGraphicsMixin"

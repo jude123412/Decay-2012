@@ -4,10 +4,12 @@ import com.eerussianguy.decay_2012.Decay2012;
 import com.eerussianguy.decay_2012.DecayConfig;
 import java.util.List;
 import net.dries007.tfc.common.capabilities.food.FoodCapability;
+import net.dries007.tfc.common.capabilities.food.FoodHandler;
 import net.dries007.tfc.common.capabilities.food.IFood;
 import net.dries007.tfc.network.StackFoodPacket;
 import net.dries007.tfc.util.calendar.Calendars;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
@@ -108,8 +110,18 @@ public abstract class StackedFoodPacketMixin
 
     private static long decay2012$getCreationDate(IFood food, float decay, long now)
     {
+        if (food.getCreationDate() == FoodHandler.UNKNOWN_CREATION_DATE)
+            return FoodHandler.UNKNOWN_CREATION_DATE;
+
+        if (food.isRotten())
+            return FoodHandler.ROTTEN_DATE;
+
         final float duration = Decay2012.getDecayDuration(food);
-        final float progress = (float) Math.sqrt(decay);
+
+        if (!Float.isFinite(duration) || duration <= 0f || !Float.isFinite(decay))
+            return food.getCreationDate();
+
+        final float progress = (float) Math.sqrt(Mth.clamp(decay, 0f, 1f));
 
         return now - (long) (progress * duration);
     }

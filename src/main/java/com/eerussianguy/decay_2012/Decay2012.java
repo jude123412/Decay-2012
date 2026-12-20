@@ -73,6 +73,8 @@ public class Decay2012
 
     public static float getDecayDuration(IFood food)
     {
+        if (food.getCreationDate() == FoodHandler.UNKNOWN_CREATION_DATE || food.isRotten())
+            return 0f;
         return food.getDecayDateModifier() * FoodHandler.DEFAULT_DECAY_TICKS;
     }
 

@@ -1,5 +1,5 @@
 
-package com.eerussianguy.decay_2012.mixin;
+package com.eerussianguy.decay_2012.mixin.client;
 
 import com.eerussianguy.decay_2012.DecayConfig;
 import net.dries007.tfc.config.ClientConfig;
