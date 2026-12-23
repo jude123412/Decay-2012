@@ -23,7 +23,8 @@ public class DecayMixinPlugin implements IMixinConfigPlugin
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName)
     {
-        if (mixinClassName.endsWith("JadeItemStorageProviderMixin") || mixinClassName.endsWith("JadeDisplayHelperMixin") || mixinClassName.endsWith("JadeItemCollectorMixin"))
+        if (mixinClassName.endsWith("JadeItemStorageProviderMixin") || mixinClassName.endsWith("JadeDisplayHelperMixin")
+                || mixinClassName.endsWith("JadeItemCollectorMixin"))
         {
             return FMLLoader.getLoadingModList().getModFileById("jade") != null;
         }

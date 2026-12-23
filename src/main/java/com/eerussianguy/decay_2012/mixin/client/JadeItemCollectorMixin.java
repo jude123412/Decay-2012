@@ -1,6 +1,7 @@
 package com.eerussianguy.decay_2012.mixin.client;
 
 import com.eerussianguy.decay_2012.Decay2012;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,15 +14,7 @@ import snownee.jade.addon.universal.ItemCollector;
 @Mixin(ItemCollector.ItemDefinition.class)
 public abstract class JadeItemCollectorMixin
 {
-    @Redirect(
-            method = "<init>(Lnet/minecraft/world/item/ItemStack;)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;getTag()Lnet/minecraft/nbt/CompoundTag;",
-                    remap = true
-            ),
-            remap = false
-    )
+    @Redirect(method = "<init>(Lnet/minecraft/world/item/ItemStack;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;getTag()Lnet/minecraft/nbt/CompoundTag;", remap = true), remap = false)
     private static CompoundTag decay2012$preserveFoodData(ItemStack stack)
     {
         if (Decay2012.isFood(stack))
@@ -32,6 +25,7 @@ public abstract class JadeItemCollectorMixin
             copy.setCount(1);
 
             result.put("decay2012$originalStack", copy.save(new CompoundTag()));
+            result.putUUID("decay2012$uniqueId", UUID.randomUUID());
 
             return result;
         }
@@ -39,12 +33,7 @@ public abstract class JadeItemCollectorMixin
         return stack.getTag();
     }
 
-    @Inject(
-            method = "toStack",
-            at = @At("RETURN"),
-            cancellable = true,
-            remap = false
-    )
+    @Inject(method = "toStack", at = @At("RETURN"), cancellable = true, remap = false)
     private void decay2012$restoreFoodData(int count, CallbackInfoReturnable<ItemStack> cir)
     {
         ItemStack original = cir.getReturnValue();
