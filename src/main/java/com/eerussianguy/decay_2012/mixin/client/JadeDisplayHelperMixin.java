@@ -26,7 +26,7 @@ public abstract class JadeDisplayHelperMixin
         decay2012$currentStack = stack;
     }
 
-    @ModifyArg(method = "renderGuiItemDecorations", at = @At(value = "INVOKE", target = "Lsnownee/jade/overlay/DisplayHelper;drawText(Lnet/minecraft/client/gui/GuiGraphics;Ljava/lang/String;FFI)V"), index = 1, remap = false)
+    @ModifyArg(method = "renderGuiItemDecorations", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)I", remap = true), index = 1, remap = false)
     private static String decay2012$hideJadeFoodCount(String value)
     {
         if (Decay2012.isFood(decay2012$currentStack) && !DecayConfig.CLIENT.enableFoodShowsStackCount.get())

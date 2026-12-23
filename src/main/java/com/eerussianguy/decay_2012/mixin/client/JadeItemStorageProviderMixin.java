@@ -36,7 +36,7 @@ public abstract class JadeItemStorageProviderMixin
         return original;
     }
 
-    @Redirect(method = "lambda$append$1", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;setCount(I)V"), remap = false)
+    @Redirect(method = "lambda$append$1", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;setCount(I)V", remap = true), remap = false)
     private static void decay2012$preserveFoodWeight(ItemStack stack, int count)
     {
         if (!Decay2012.isFood(stack))

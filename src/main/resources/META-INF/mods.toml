@@ -13,20 +13,26 @@ description='''
 An addon for TFC.
 '''
 [[dependencies.decay_2012]] #optional
-modId="tfc" #mandatory
-mandatory=true #mandatory
-versionRange="[0,)" #mandatory
-ordering="NONE"
-side="BOTH"
+    modId="tfc" #mandatory
+    mandatory=true #mandatory
+    versionRange="[0,)" #mandatory
+    ordering="NONE"
+    side="BOTH"
 [[dependencies.decay_2012]] #optional
-modId="forge" #mandatory
-mandatory=true #mandatory
-versionRange="[39,)" #mandatory
-ordering="NONE"
-side="BOTH"
+    modId="forge" #mandatory
+    mandatory=true #mandatory
+    versionRange="[39,)" #mandatory
+    ordering="NONE"
+    side="BOTH"
 [[dependencies.decay_2012]]
-modId="minecraft"
-mandatory=true
-versionRange="[1.20.1,)"
-ordering="NONE"
-side="BOTH"
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.decay_2012]]
+    modId="jade"
+    mandatory=false
+    versionRange="[11.13,)"
+    ordering="NONE"
+    side="BOTH"
