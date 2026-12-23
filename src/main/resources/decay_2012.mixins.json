@@ -8,14 +8,15 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "client.JadeItemCollectorMixin",
     "common.StackedFoodPacketMixin",
     "common.recipes.FoodCombiningCraftingRecipeMixin"
   ],
   "client": [
     "client.ClientConfigMixin",
+    "client.GuiGraphicsMixin",
     "client.JadeDisplayHelperMixin",
-    "client.JadeItemStorageProviderMixin",
-    "client.GuiGraphicsMixin"
+    "client.JadeItemStorageProviderMixin"
   ],
   "refmap": "decay_2012.refmap.json"
 }
