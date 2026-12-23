@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import snownee.jade.addon.universal.ItemStorageProvider;
 
 @Mixin(ItemStorageProvider.class)
@@ -33,5 +34,14 @@ public abstract class JadeItemStorageProviderMixin
         }
 
         return original;
+    }
+
+    @Redirect(method = "lambda$append$1", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;setCount(I)V"), remap = false)
+    private static void decay2012$preserveFoodWeight(ItemStack stack, int count)
+    {
+        if (!Decay2012.isFood(stack))
+        {
+            stack.setCount(count);
+        }
     }
 }

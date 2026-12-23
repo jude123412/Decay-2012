@@ -8,6 +8,7 @@
   },
   "mixins": [
     "client.ClientConfigMixin",
+    "client.JadeDisplayHelperMixin",
     "client.JadeItemStorageProviderMixin",
     "common.StackedFoodPacketMixin",
     "common.recipes.FoodCombiningCraftingRecipeMixin"
